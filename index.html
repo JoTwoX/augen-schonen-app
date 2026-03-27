@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Augen schonen</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+
+<style>
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: black;
+    color: white;
+    overflow: hidden;
+}
+.overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backdrop-filter: blur(40px);
+}
+.container { text-align: center; z-index: 2; }
+.timer { font-size: 32px; margin-bottom: 50px; }
+
+.lock-container {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    display: flex; align-items: center; justify-content: center;
+}
+
+.lock { width: 70px; height: 70px; fill: white; }
+
+.slider {
+    margin-top: 50px;
+    width: 280px; height: 65px;
+    border-radius: 40px;
+    background: rgba(255,255,255,0.08);
+    display: flex; align-items: center;
+    padding: 5px;
+    opacity: 0; transition: 0.4s;
+}
+.slider.active { opacity: 1; }
+
+.thumb {
+    width: 55px; height: 55px;
+    border-radius: 50%;
+    background: white;
+    transform: translateX(0px);
+}
+</style>
+</head>
+
+<body>
+<div class="overlay"></div>
+
+<div class="container">
+    <div class="timer" id="timer">30 sec. Augen schonen</div>
+
+    <div class="lock-container">
+        <svg class="lock" id="lock" viewBox="0 0 24 24">
+            <path d="M12 2a5 5 0 00-5 5v3H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2h-1V7a5 5 0 00-5-5z"/>
+        </svg>
+    </div>
+
+    <div class="slider" id="slider">
+        <div class="thumb" id="thumb"></div>
+    </div>
+</div>
+
+<script>
+let time = 30;
+const timerEl = document.getElementById("timer");
+const slider = document.getElementById("slider");
+const lock = document.getElementById("lock");
+const thumb = document.getElementById("thumb");
+
+const countdown = setInterval(() => {
+    time--;
+    timerEl.textContent = time + " sec. Augen schonen";
+    if (time <= 0) {
+        clearInterval(countdown);
+        slider.classList.add("active");
+    }
+}, 1000);
+
+let startX = 0, dragging = false;
+
+thumb.addEventListener("touchstart", e => {
+    dragging = true;
+    startX = e.touches[0].clientX;
+});
+
+thumb.addEventListener("touchmove", e => {
+    if (!dragging) return;
+    let moveX = e.touches[0].clientX - startX;
+    if (moveX > 0 && moveX < 200) {
+        thumb.style.transform = `translateX(${moveX}px)`;
+    }
+    if (moveX >= 200) unlock();
+});
+
+thumb.addEventListener("touchend", () => {
+    dragging = false;
+    thumb.style.transform = "translateX(0)";
+});
+
+function unlock() {
+    lock.innerHTML = '<path d="M17 8h-1V7a4 4 0 00-8 0h2a2 2 0 114 0v1H6a2 2 0 00-2 2v8a2 2 0 002 2h11a2 2 0 002-2v-8a2 2 0 00-2-2z"/>';
+    setTimeout(() => document.body.innerHTML = "", 600);
+}
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+}
+</script>
+</body>
+</html>
